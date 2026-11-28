@@ -1,26 +1,10 @@
 #include "BlackScholes/BlackScholes.h"
 #include <cmath>
 
-constexpr double PI = 3.14159265358979323846;
-
-double f(double t) {
-    return std::exp(-0.5 * t * t) / std::sqrt(2 * PI);
-}
-
 // Cumulative distribution function of the standard normal distribution via numerical integration
 // By default, the integration interval is divided into 100,000 subintervals
-double N(double z, int n = 100000) {
-    double xmin = -10.0; // approximation of -∞, since the normal density is extremely small before -10
-    double xmax = z;
-    double dx = (xmax - xmin) / n;
-    double sum = 0.0;
-
-    for (int i = 0; i < n; ++i) {
-        double x = xmin + i * dx;
-        sum += f(x) * dx; 
-    }
-
-    return sum;
+double N(double z) {
+    return 0.5 * std::erfc(-z / std::sqrt(2.0));
 }
 
 double BlackScholes::prix(const Option& option) {
