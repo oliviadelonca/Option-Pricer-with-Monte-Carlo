@@ -63,6 +63,8 @@ double MonteCarlo::prix(const Option& option,
                 X.push_back(St); // Add the underlying asset price to vector X
                 Y.push_back(cashflows[i] * discount); // Add the discounted payoff (cashflows[i] * discount) to vector Y
                 indices.push_back(i); // Store the simulation index
+            } else {
+                cashflows[i] *= discount; // Out-of-the-money paths are not in the regression, but their future cashflow must still be discounted one step back
             }
         }
 
@@ -103,7 +105,7 @@ double MonteCarlo::prix(const Option& option,
         }
 
         if (X.size() < 2) {
-             for (double& cf : cashflows) cf *= discount;
+             for (int idx : indices) cashflows[idx] *= discount; // Only the in-the-money paths are left to discount here, the others were already discounted above
         }
     }
     
