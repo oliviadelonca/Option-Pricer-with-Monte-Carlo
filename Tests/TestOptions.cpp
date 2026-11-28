@@ -1,9 +1,11 @@
 #include <iostream>
 #include <cmath>
+#include <random>
 #include "Options/EuropeanOption.h"
 #include "Options/AmericanOption.h"
 #include "BlackScholes/BlackScholes.h"
 #include "MonteCarlo/MonteCarlo.h"
+#include "Strategy/StrategyReplication.h"
 
 // Function to compare two values with a tolerance of 0.0001
 bool approxEqual(double a, double b, double tol = 1e-4) {
@@ -71,6 +73,22 @@ int main() {
     std::cout << "\n Tests Monte-Carlo American Options " << std::endl;
     std::cout << "American Call MC: Price~" << callAmPriceMC << std::endl;
     std::cout << "American Put MC:  Price~" << putAmPriceMC << std::endl;
+
+    std::cout << "\n Tests Replication (delta hedging)" << std::endl;
+    std::mt19937 gen(42);
+    int nPaths = 5000;
+
+    for (int nReb : {10, 50, 250}) {
+        double sum = 0.0, sumSq = 0.0;
+        for (int p = 0; p < nPaths; ++p) {
+            double e = StrategyReplication::hedgingError(callOption, nReb, gen);
+            sum += e;
+            sumSq += e * e;
+        }
+        double mean = sum / nPaths;
+        double stdDev = std::sqrt(sumSq / nPaths - mean * mean);
+        std::cout << "Rebalancements=" << nReb << "  mean error=" << mean << "  std=" << stdDev << std::endl;
+    }
 
     return 0;
 }
