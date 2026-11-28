@@ -1,4 +1,8 @@
+#include <random> 
+#include <cmath>
+#include <algorithm> 
 #include "Strategy/StrategyReplication.h"
+#include "Options/EuropeanOption.h"
 
 double StrategyReplication::delta(const Option& option) {
     return BlackScholes::delta(option);
