@@ -74,7 +74,7 @@ int main() {
     std::cout << "American Call MC: Price~" << callAmPriceMC << std::endl;
     std::cout << "American Put MC:  Price~" << putAmPriceMC << std::endl;
 
-    std::cout << "\n Tests Replication (delta hedging)" << std::endl;
+    std::cout << "\n Tests Replication" << std::endl;
     std::mt19937 gen(42);
     int nPaths = 5000;
 
