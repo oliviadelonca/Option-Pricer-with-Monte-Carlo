@@ -7,7 +7,7 @@
 #include "MonteCarlo/MonteCarlo.h"
 #include "Strategy/StrategyReplication.h"
 
-// Function to compare two values with a tolerance of 0.0001
+// Function to compare two values with a given tolerance
 bool approxEqual(double a, double b, double tol = 1e-4) {
     return std::fabs(a - b) < tol;
 }
@@ -37,44 +37,40 @@ int main() {
     BlackScholes bs;
     MonteCarlo mc;
 
-    std::cout << "Tests Black-Scholes" << std::endl;
+    // 1. European options: Black-Scholes
+    std::cout << "Tests European options (Black-Scholes)" << std::endl;
 
     double callPriceBS = bs.prix(callOption);
     double callDeltaBS = bs.delta(callOption);
     double putPriceBS  = bs.prix(putOption);
     double putDeltaBS  = bs.delta(putOption);
 
-    std::cout << "Call Price: " << (approxEqual(callPriceBS, refCallPrice) ? "OK" : "FAIL") 
+    std::cout << "Call Price: " << (approxEqual(callPriceBS, refCallPrice) ? "OK" : "FAIL")
               << " (" << callPriceBS << ")" << std::endl;
-    std::cout << "Call Delta: " << (approxEqual(callDeltaBS, refCallDelta) ? "OK" : "FAIL") 
+    std::cout << "Call Delta: " << (approxEqual(callDeltaBS, refCallDelta) ? "OK" : "FAIL")
               << " (" << callDeltaBS << ")" << std::endl;
-    std::cout << "Put Price: " << (approxEqual(putPriceBS, refPutPrice) ? "OK" : "FAIL") 
+    std::cout << "Put Price:  " << (approxEqual(putPriceBS, refPutPrice) ? "OK" : "FAIL")
               << " (" << putPriceBS << ")" << std::endl;
-    std::cout << "Put Delta: " << (approxEqual(putDeltaBS, refPutDelta) ? "OK" : "FAIL") 
+    std::cout << "Put Delta:  " << (approxEqual(putDeltaBS, refPutDelta) ? "OK" : "FAIL")
               << " (" << putDeltaBS << ")" << std::endl;
 
-    std::cout << "\n Tests Monte-Carlo" << std::endl;
+    // 2. American options: Monte Carlo (Longstaff-Schwartz)
 
-    // Monte Carlo prices
-    double callPriceMC = mc.prix(callOption, nSimulations);
-    double putPriceMC  = mc.prix(putOption, nSimulations);
+    std::cout << "\nTests American options (Monte Carlo)" << std::endl;
 
-    // Monte Carlo delta 
-    double callDeltaMC = mc.delta(callOption, nSimulations);
-    double putDeltaMC  = mc.delta(putOption, nSimulations);
-
-    std::cout << "Call Européen MC: Prix=" << callPriceMC << ", Delta=" << callDeltaMC << std::endl;
-    std::cout << "Put Européen MC:  Prix=" << putPriceMC  << ", Delta=" << putDeltaMC  << std::endl;
-
-    // Monte Carlo pricing for American options
     double callAmPriceMC = mc.prix(callAm, nSimulations);
     double putAmPriceMC  = mc.prix(putAm, nSimulations);
 
-    std::cout << "\n Tests Monte-Carlo American Options " << std::endl;
-    std::cout << "American Call MC: Price~" << callAmPriceMC << std::endl;
-    std::cout << "American Put MC:  Price~" << putAmPriceMC << std::endl;
+    // No dividends: early exercise is never optimal for a call, so it must match the European call
+    std::cout << "American Call: " << (approxEqual(callAmPriceMC, callPriceBS, 0.15) ? "OK" : "FAIL")
+              << " (MC=" << callAmPriceMC << ", European call=" << callPriceBS << ")" << std::endl;
 
-    std::cout << "\n Tests Replication" << std::endl;
+    // The early-exercise premium makes the American put worth more than the European put
+    std::cout << "American Put:  " << (putAmPriceMC > putPriceBS ? "OK" : "FAIL")
+              << " (MC=" << putAmPriceMC << ", European put=" << putPriceBS << ")" << std::endl;
+
+    // 3. Replication (delta hedging)
+    std::cout << "\nTests Replication" << std::endl;
     std::mt19937 gen(42);
     int nPaths = 5000;
 
