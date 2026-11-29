@@ -2,6 +2,7 @@
 #include <vector>
 #include <iomanip>
 #include <cmath>
+#include <random> 
 
 #include "Options/EuropeanOption.h"
 #include "Options/AmericanOption.h"
