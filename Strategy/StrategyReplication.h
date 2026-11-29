@@ -1,4 +1,5 @@
 #pragma once
+#include <random> 
 #include "Options/Option.h"
 #include "BlackScholes/BlackScholes.h"
 
